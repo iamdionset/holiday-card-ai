@@ -157,16 +157,45 @@ function App() {
     setShowDownloadModal(true);
   };
 
+
+  // v1.1: capture the card at full size for export.
+  // The on-screen preview is shrunk with a CSS scale transform, and
+  // html2canvas mis-measures text inside a transformed ancestor, which
+  // made downloaded cards show overlapping, squished lettering.
+  // Removing every transform in the cloned document fixes the export
+  // without changing how the preview looks on screen.
+  const captureCard = async () => {
+    if (!cardRef.current) return null;
+    await document.fonts.ready;
+    const html2canvas = (await import('html2canvas')).default;
+    return html2canvas(cardRef.current, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: null,
+      logging: false,
+      onclone: (_clonedDoc: Document, clonedCard: HTMLElement) => {
+        // Un-shrink the preview wrapper chain in the clone only.
+        let node: HTMLElement | null = clonedCard;
+        while (node) {
+          node.style.transform = 'none';
+          node = node.parentElement;
+        }
+        clonedCard.querySelectorAll('*').forEach((el) => {
+          const child = el as HTMLElement;
+          if (child.style) {
+            child.style.letterSpacing = 'normal';
+            child.style.wordSpacing = 'normal';
+          }
+        });
+      },
+    });
+  };
+
   const downloadAsImage = async (format: 'jpeg' | 'png') => {
     if (!cardRef.current) return;
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: null,
-        logging: false,
-      });
+      const canvas = await captureCard();
+      if (!canvas) return;
       const link = document.createElement('a');
       link.download = `holiday-card-${Date.now()}.${format}`;
       link.href = canvas.toDataURL(`image/${format}`, 0.95);
@@ -180,14 +209,9 @@ function App() {
   const downloadAsPDF = async () => {
     if (!cardRef.current) return;
     try {
-      const html2canvas = (await import('html2canvas')).default;
       const { jsPDF } = await import('jspdf');
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: null,
-        logging: false,
-      });
+      const canvas = await captureCard();
+      if (!canvas) return;
       const imgData = canvas.toDataURL('image/png');
       const size = CARD_SIZES.find(s => s.id === settings.cardSize) || CARD_SIZES[0];
       const widthInches = size.width / 100;
@@ -658,6 +682,10 @@ function App() {
               textShadow: isLight ? 'none' : '0 2px 8px rgba(0,0,0,0.3)',
               fontFamily: font.family,
               maxWidth: '90%',
+              margin: 0,
+              lineHeight: 1.15,
+              letterSpacing: 'normal',
+              wordSpacing: 'normal',
             }}
           >
             {settings.headerText}
@@ -672,6 +700,9 @@ function App() {
               textShadow: isLight ? 'none' : '0 1px 4px rgba(0,0,0,0.2)',
               maxWidth: '80%',
               lineHeight: 1.5,
+              margin: 0,
+              letterSpacing: 'normal',
+              wordSpacing: 'normal',
             }}
           >
             {settings.subHeaderText}
@@ -679,7 +710,7 @@ function App() {
 
           {/* Religion greeting */}
           <div className="mt-5 px-5 py-2.5 rounded-full" style={{background: isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.12)', backdropFilter: 'blur(4px)'}}>
-            <p className="text-xs" style={{color: subtextColor, fontStyle: 'italic'}}>{religion.greeting}</p>
+            <p className="text-xs" style={{color: subtextColor, fontStyle: 'italic', margin: 0, letterSpacing: 'normal', wordSpacing: 'normal'}}>{religion.greeting}</p>
           </div>
         </div>
 
@@ -717,7 +748,7 @@ function App() {
             </div>
             <div>
               <h1 className="text-base font-semibold tracking-tight" style={{color: 'var(--apple-text)'}}>Holiday Card AI</h1>
-              <p className="text-[11px] -mt-0.5" style={{color: 'var(--apple-text-secondary)'}}>Design • Download • Print</p>
+              <p className="text-[11px] -mt-0.5" style={{color: 'var(--apple-text-secondary)'}}>Design • Download • Print • v1.1</p>
             </div>
           </div>
           
