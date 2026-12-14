@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+:root {
+  --apple-blue: #007AFF;
+  --apple-gray: #8E8E93;
+  --apple-light-gray: #F2F2F7;
+  --apple-bg: #F5F5F7;
+  --apple-card: #FFFFFF;
+  --apple-text: #1D1D1F;
+  --apple-text-secondary: #6E6E73;
+  --apple-border: #D2D2D7;
+  --apple-light-blue: #E8F4FD;
+  --apple-hover: #F0F0F5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--apple-bg);
+  color: var(--apple-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Apple-style scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c6;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a6;
+}
+
+/* Card preview styles */
+.card-preview {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+}
+
+/* Animation classes */
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-up {
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Apple-style button */
+.btn-apple {
+  background: var(--apple-blue);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 980px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: -0.01em;
+}
+
+.btn-apple:hover {
+  background: #0066D6;
+  transform: scale(1.02);
+}
+
+.btn-apple:active {
+  transform: scale(0.98);
+}
+
+.btn-apple-secondary {
+  background: transparent;
+  color: var(--apple-blue);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 980px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-apple-secondary:hover {
+  background: var(--apple-light-blue);
+}
+
+/* Selection card */
+.selection-card {
+  background: white;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.selection-card:hover {
+  border-color: #007AFF33;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+
+.selection-card.active {
+  border-color: var(--apple-blue);
+  box-shadow: 0 4px 16px rgba(0,122,255,0.15);
+}
+
+/* Step indicator */
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--apple-border);
+  transition: all 0.3s ease;
+}
+
+.step-dot.active {
+  background: var(--apple-blue);
+  width: 24px;
+  border-radius: 4px;
+}
+
+.step-dot.completed {
+  background: #34C759;
+}
+
+/* Upload area */
+.upload-area {
+  border: 2px dashed var(--apple-border);
+  border-radius: 20px;
+  padding: 48px;
+  text-align: center;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  background: white;
+}
+
+.upload-area:hover {
+  border-color: var(--apple-blue);
+  background: var(--apple-light-blue);
+}
+
+.upload-area.dragging {
+  border-color: var(--apple-blue);
+  background: var(--apple-light-blue);
+  transform: scale(1.01);
+}
+
+/* Input styles */
+.input-apple {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--apple-border);
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  background: white;
+  color: var(--apple-text);
+}
+
+.input-apple:focus {
+  outline: none;
+  border-color: var(--apple-blue);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+
+/* Holiday symbol decorations */
+.holiday-border-cardinal {
+  border-image: repeating-linear-gradient(45deg, #c41e3a, #c41e3a 10px, #228B22 10px, #228B22 20px) 10;
+}
+
+/* Print styles */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area, .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}
